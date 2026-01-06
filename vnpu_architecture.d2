@@ -1,0 +1,223 @@
+# vNPU Architecture: Membranes, Isolates, Ports, and Packets
+
+direction: right
+
+# Title
+title: {
+  label: vNPU Architecture
+  near: top-center
+  shape: text
+  style: {
+    font-size: 28
+    bold: true
+  }
+}
+
+# Outer Membrane
+outer_membrane: Outer Membrane {
+  style: {
+    fill: "#e8f4f8"
+    stroke: "#2980b9"
+    stroke-width: 3
+    border-radius: 20
+  }
+  
+  # Trans Membrane (nested)
+  trans_membrane: Trans Membrane {
+    style: {
+      fill: "#fef9e7"
+      stroke: "#f39c12"
+      stroke-width: 3
+      border-radius: 16
+    }
+    
+    # Inner Membrane (nested)
+    inner_membrane: Inner Membrane {
+      style: {
+        fill: "#fdebd0"
+        stroke: "#e74c3c"
+        stroke-width: 3
+        border-radius: 12
+      }
+      
+      # Core Isolate
+      isolate_core: {
+        label: "Isolate: core\n(private heap/state)"
+        shape: rectangle
+        style: {
+          fill: "#d5f5e3"
+          stroke: "#27ae60"
+          stroke-width: 2
+          border-radius: 8
+          font-size: 14
+        }
+        
+        # Ports inside isolate
+        ports: {
+          label: "Ports"
+          shape: rectangle
+          style: {
+            fill: "#d6eaf8"
+            stroke: "#3498db"
+            stroke-width: 2
+            border-radius: 6
+          }
+          
+          in_port: {
+            label: "in"
+            shape: oval
+            style: {
+              fill: "#aed6f1"
+              stroke: "#2874a6"
+            }
+          }
+          
+          out_port: {
+            label: "out"
+            shape: oval
+            style: {
+              fill: "#aed6f1"
+              stroke: "#2874a6"
+            }
+          }
+          
+          ctl_port: {
+            label: "ctl"
+            shape: oval
+            style: {
+              fill: "#aed6f1"
+              stroke: "#2874a6"
+            }
+          }
+          
+          stat_port: {
+            label: "stat"
+            shape: oval
+            style: {
+              fill: "#aed6f1"
+              stroke: "#2874a6"
+            }
+          }
+        }
+        
+        entry: {
+          label: "entry: g_main"
+          shape: parallelogram
+          style: {
+            fill: "#f5eef8"
+            stroke: "#8e44ad"
+          }
+        }
+      }
+    }
+    
+    # Policy enforcement at trans layer
+    policy: {
+      label: "Policy Enforcement\n• provenance >= 0.7\n• budget.tokens <= 4096"
+      shape: document
+      style: {
+        fill: "#fcf3cf"
+        stroke: "#d4ac0d"
+        font-size: 12
+      }
+    }
+  }
+  
+  # External interface
+  external: {
+    label: "External Interface\n(/dev/vnpu/*)"
+    shape: cylinder
+    style: {
+      fill: "#e8daef"
+      stroke: "#7d3c98"
+    }
+  }
+}
+
+# Packets (outside membranes to show flow)
+packets: {
+  label: "Packets"
+  style: {
+    fill: "#fadbd8"
+    stroke: "#c0392b"
+    stroke-width: 2
+    border-radius: 10
+  }
+  
+  intent: {
+    label: "IntentPacket"
+    shape: hexagon
+    style: {
+      fill: "#f1948a"
+      stroke: "#922b21"
+    }
+  }
+  
+  evidence: {
+    label: "EvidencePacket"
+    shape: hexagon
+    style: {
+      fill: "#abebc6"
+      stroke: "#1e8449"
+    }
+  }
+}
+
+# Relationships and flows
+packets.intent -> outer_membrane.trans_membrane.inner_membrane.isolate_core.ports.in_port: "Intent flow" {
+  style: {
+    stroke: "#e74c3c"
+    stroke-width: 2
+    animated: true
+  }
+}
+
+outer_membrane.trans_membrane.inner_membrane.isolate_core.ports.out_port -> packets.evidence: "Evidence flow" {
+  style: {
+    stroke: "#27ae60"
+    stroke-width: 2
+    animated: true
+  }
+}
+
+outer_membrane.trans_membrane.policy -> outer_membrane.trans_membrane.inner_membrane: "filters" {
+  style: {
+    stroke: "#f39c12"
+    stroke-dash: 5
+  }
+}
+
+outer_membrane.external -> outer_membrane.trans_membrane: "9P/Styx" {
+  style: {
+    stroke: "#7d3c98"
+    stroke-width: 2
+  }
+}
+
+# Legend
+legend: {
+  label: "Legend"
+  near: bottom-right
+  style: {
+    fill: "#f8f9fa"
+    stroke: "#6c757d"
+    border-radius: 8
+  }
+  
+  l1: "🔴 Inner: denies toolcall" {
+    shape: text
+    style.font-size: 11
+  }
+  l2: "🟡 Trans: conditional allow" {
+    shape: text
+    style.font-size: 11
+  }
+  l3: "🔵 Outer: external interface" {
+    shape: text
+    style.font-size: 11
+  }
+  l4: "🟢 Isolate: actor/process" {
+    shape: text
+    style.font-size: 11
+  }
+}

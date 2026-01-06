@@ -1,0 +1,59 @@
+direction: right
+
+# Outer Membrane
+outer: Outer Membrane {
+  style.fill: "#e3f2fd"
+  style.stroke: "#1976d2"
+  style.stroke-width: 3
+  style.border-radius: 16
+  
+  # Trans Membrane
+  trans: Trans Membrane {
+    style.fill: "#fff8e1"
+    style.stroke: "#ffa000"
+    style.stroke-width: 3
+    style.border-radius: 12
+    
+    # Inner Membrane
+    inner: Inner Membrane {
+      style.fill: "#ffebee"
+      style.stroke: "#d32f2f"
+      style.stroke-width: 3
+      style.border-radius: 8
+      
+      # Isolate
+      isolate: Isolate {
+        style.fill: "#e8f5e9"
+        style.stroke: "#388e3c"
+        style.stroke-width: 2
+        
+        ports: Ports {
+          style.fill: "#e1f5fe"
+          in_port: in
+          out_port: out
+          ctl_port: ctl
+          stat_port: stat
+        }
+        
+        entry: entry graph
+      }
+    }
+    
+    policy: Policy Filter
+  }
+  
+  external: External I/O
+}
+
+# Packets
+packets: Packets {
+  style.fill: "#fce4ec"
+  intent: IntentPacket
+  evidence: EvidencePacket
+}
+
+# Connections
+packets.intent -> outer.trans.inner.isolate.ports.in_port: intent flow
+outer.trans.inner.isolate.ports.out_port -> packets.evidence: evidence flow
+outer.trans.policy -> outer.trans.inner: filters
+outer.external -> outer.trans: 9P/Styx
